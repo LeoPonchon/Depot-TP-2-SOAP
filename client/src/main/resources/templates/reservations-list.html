@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mes Réservations</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100 min-h-screen">
+    <nav class="bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a th:href="@{/menu}" class="font-bold text-xl text-blue-600">Agence</a>
+                </div>
+                <div class="flex items-center">
+                    <span class="text-sm text-gray-600 mr-4">Connecté à : <strong
+                            th:text="${session.selectedAgencyName}">Agence</strong></span>
+                    <a th:href="@{/}" class="text-sm font-medium text-gray-500 hover:text-gray-700">Changer</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto mt-10 p-4">
+        <div class="bg-white p-6 rounded-lg shadow-lg mb-8">
+            <h1 class="text-2xl font-bold text-gray-800 mb-6">Consulter mes réservations</h1>
+
+            <div th:if="${errorMessage}" class="mb-4 p-4 bg-red-100 text-red-700 border border-red-300 rounded-md">
+                <span th:text="${errorMessage}"></span>
+            </div>
+
+            <h2 class="text-lg font-semibold text-gray-700 mb-4">Rechercher par nom et prénom</h2>
+            <form th:action="@{/reservations/search}" method="post" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label for="nom" class="block text-sm font-medium text-gray-700">Nom</label>
+                    <input type="text" id="nom" name="nom" th:value="${nom}"
+                        class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                        required />
+                </div>
+                <div>
+                    <label for="prenom" class="block text-sm font-medium text-gray-700">Prénom</label>
+                    <input type="text" id="prenom" name="prenom" th:value="${prenom}"
+                        class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                        required />
+                </div>
+                <div class="flex items-end">
+                    <button type="submit"
+                        class="w-full bg-blue-600 text-white py-2 px-6 rounded-md font-semibold hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                        Rechercher
+                    </button>
+                </div>
+            </form>
+
+            <div class="relative my-8">
+                <div class="absolute inset-0 flex items-center" aria-hidden="true">
+                    <div class="w-full border-t border-gray-300"></div>
+                </div>
+                <div class="relative flex justify-center">
+                    <span class="px-3 bg-white text-sm font-medium text-gray-500">OU</span>
+                </div>
+            </div>
+
+            <h2 class="text-lg font-semibold text-gray-700 mb-4">Rechercher par numéro de réservation</h2>
+            <form th:action="@{/reservations/search/id}" method="post" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="md:col-span-2">
+                    <label for="id" class="block text-sm font-medium text-gray-700">ID de la réservation</label>
+                    <input type="text" id="id" name="id" th:value="${id}"
+                        class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                        required />
+                </div>
+                <div class="flex items-end">
+                    <button type="submit"
+                        class="w-full bg-blue-600 text-white py-2 px-6 rounded-md font-semibold hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                        Rechercher par ID
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div th:if="${reservations}">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4"
+                th:text="${#lists.isEmpty(reservations) ? 'Aucune réservation trouvée' : reservations.size() + ' réservation(s) trouvée(s)'}">
+            </h2>
+
+            <div class="grid grid-cols-1 gap-6">
+                <div th:each="res : ${reservations}"
+                    class="bg-white rounded-lg shadow-lg overflow-hidden flex flex-col md:flex-row">
+                    <img th:src="${res.imageUrl}"
+                        onerror="this.src='https://placehold.co/600x400/e2e8f0/94a3b8?text=Image+Indisponible';"
+                        alt="Image Hôtel" class="w-full md:w-1/3 h-64 md:h-auto object-cover" />
+                    <div class="p-6 flex flex-col flex-grow">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="text-xl font-semibold text-gray-900"
+                                    th:text="${res.nomHotel} + ' (' + ${res.etoiles} + '⭐)'">Nom Hôtel</h3>
+                                <p class="text-sm text-gray-500 mt-2 mb-1" th:text="${res.pays} + ', ' + ${res.ville}">
+                                </p>
+                                <p class="text-sm text-gray-500 mt-2 mb-1"
+                                    th:text="${res.adresse} + ' (' + ${res.coordonneesGps} + ')'"></p>
+                            </div>
+                            <span class="text-xs font-medium bg-gray-100 text-gray-700 px-3 py-1 rounded-full"
+                                th:text="'Numéro de réservation : ' + ${res.id}">ID: ...</span>
+                        </div>
+
+                        <div
+                            class="mt-4 pt-4 border-t border-gray-200 grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-gray-700">
+                            <div>
+                                <p><strong>Client :</strong> <span th:text="${res.prenom} + ' ' + ${res.nom}"></span>
+                                </p>
+                                <p><strong>Nombre de personnes :</strong> <span th:text="${res.nbrPersonnes}"></span>
+                                <p><strong>Superficie de la chambre :</strong> <span
+                                        th:text="${res.superficie} + ' m²'"></span>
+                            </div>
+                            <div>
+                                <p><strong>Numéro de chambre :</strong><span th:text="${res.numeroChambre}"></span></p>
+                                <p><strong>Dates :</strong> <span th:text="${res.dateDebut}"></span> au <span
+                                        th:text="${res.dateFin}"></span> (<span th:text="${res.nombreNuits}"></span>
+                                    nuits)</p>
+                                <strong>Nombre de lits :</strong> <span th:text="${res.nombreLits}"></span></p>
+                                <p><strong>Terrasse :</strong> <span th:text="${res.terrasse ? 'Oui' : 'Non'}"></span>
+                                </p>
+                            </div>
+                        </div>
+
+                        <div
+                            class="mt-4 pt-4 border-t border-gray-200 flex flex-col md:flex-row justify-between items-center">
+                            <div>
+                                <p class="text-xl font-bold text-blue-600"
+                                    th:text="${#numbers.formatDecimal(res.prixFinal, 1, 'COMMA', 2, 'POINT')} + ' €'">
+                                    99.99 €</p>
+                                <p th:if="${res.pourcentageReduction > 0}" class="text-sm text-gray-500">
+                                    <span class="line-through"
+                                        th:text="'Prix initial : ' + ${#numbers.formatDecimal(res.prixBase, 1, 'COMMA', 2, 'POINT')} + ' €'"></span>
+                                    <span
+                                        th:text="' (' + ${#numbers.formatDecimal(res.pourcentageReduction * 100, 1, 'COMMA', 2, 'POINT')} + '% de réduction)'"></span>
+                                </p>
+                            </div>
+                            <div
+                                class="mt-4 md:mt-0 flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-2 w-full md:w-auto">
+                                <a th:href="@{/update(id=${res.id})}"
+                                    class="text-center w-full bg-yellow-500 text-white py-2 px-4 rounded-md font-semibold hover:bg-yellow-600 transition">
+                                    Modifier
+                                </a>
+                                <button type="button" th:data-id="${res.id}"
+                                    class="open-delete-modal ml-2 text-center w-full bg-red-500 text-white py-2 px-4 rounded-md font-semibold hover:bg-red-600 transition">
+                                    Annuler
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="deleteModal"
+        class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full flex items-center justify-center hidden">
+        <div class="relative mx-auto p-5 border w-full max-w-md shadow-lg rounded-md bg-white">
+            <h3 class="text-lg font-medium leading-6 text-gray-900 mb-4">Confirmer l'annulation</h3>
+            <p class="text-sm text-gray-600 mb-4">Pour des raisons de sécurité, veuillez confirmer votre identité</p>
+
+            <form th:action="@{/reservations/delete}" method="post">
+                <input type="hidden" id="deleteReservationId" name="id" value="" />
+
+                <div class="space-y-4">
+                    <div>
+                        <label for="nomDelete" class="block text-sm font-medium text-gray-700">Nom</label>
+                        <input type="text" id="nomDelete" name="nom"
+                            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                            required />
+                    </div>
+                    <div>
+                        <label for="prenomDelete" class="block text-sm font-medium text-gray-700">Prénom</label>
+                        <input type="text" id="prenomDelete" name="prenom"
+                            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                            required />
+                    </div>
+                </div>
+
+                <div class="mt-6 flex justify-end space-x-3">
+                    <button type="button"
+                        class="close-delete-modal bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50">
+                        Fermer
+                    </button>
+                    <button type="submit"
+                        class="bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded-md shadow-sm text-sm font-medium">
+                        Confirmer l'annulation
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        document.addEventListener('DOMContentLoaded', function () {
+            const modal = document.getElementById('deleteModal');
+            const hiddenIdInput = document.getElementById('deleteReservationId');
+
+            document.querySelectorAll('.open-delete-modal').forEach(button => {
+                button.addEventListener('click', function () {
+                    const reservationId = this.getAttribute('data-id');
+
+                    hiddenIdInput.value = reservationId;
+
+                    modal.classList.remove('hidden');
+                });
+            });
+
+            document.querySelectorAll('.close-delete-modal').forEach(button => {
+                button.addEventListener('click', function () {
+                    modal.classList.add('hidden');
+                });
+            });
+
+            modal.addEventListener('click', function (e) {
+                if (e.target === modal) {
+                    modal.classList.add('hidden');
+                }
+            });
+        });
+    </script>
+
+</body>
+
+</html>
